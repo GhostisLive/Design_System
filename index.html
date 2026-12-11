@@ -1,0 +1,172 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pattern Shelf</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f2;color:#202722;font:16px/1.55 system-ui}header,main{max-width:1200px;margin:auto;padding:22px 5vw}header{display:flex;align-items:center;gap:12px;border-bottom:1px solid #ccd3cd}header strong{margin-right:auto}button,select,input,textarea{font:inherit;padding:8px 12px;border:1px solid #bec8bd;border-radius:7px;background:white;color:inherit}button{cursor:pointer}button:hover{filter:brightness(.94)}h1{font:clamp(38px,6vw,70px)/1.1 Georgia;margin:16px 0}h2{font:28px Georgia}article{background:white;border:1px solid #d5dbd4;border-radius:12px;padding:24px;margin:18px 0}.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.row>div{flex:1;min-width:130px}.swatch{height:50px;border:1px solid #ddd;border-radius:5px}.kit{background:var(--surface);color:var(--ink);padding:28px;border-radius:12px}.action{background:var(--accent);color:var(--on);border:0}.kit input{color:#222}dialog{max-width:min(460px,94vw);border:1px solid #ccc;border-radius:14px}label{display:block;margin:12px 0}label input,label textarea{display:block;width:100%}small{color:#566157}footer{padding:16px 0}header{flex-wrap:wrap}@media(max-width:560px){article{padding:16px}header strong{width:100%}}.specimen{width:100%;padding:20px;background:var(--paper);color:#202722;text-align:left;min-height:218px;font:14px/1.4 system-ui;border-top:4px solid var(--brand)}.specimen h3{font-size:26px;line-height:1.05;margin:14px 0}.specimen small{color:inherit}.specimen hr{border:0;border-top:1px solid currentColor}.steps{display:grid;gap:4px}.steps span{background:#fff9;border-left:3px solid var(--brand);padding:4px 9px}.layout1,.layout3{font-family:Georgia,serif}.layout1 h3{font-style:italic}.layout3 h3{font-size:40px;letter-spacing:-2px}.bars{display:flex;align-items:end;height:62px;gap:6px}.bars i{background:var(--brand);width:8%}.layout4{background:#171725;color:#efefff;font-family:monospace}.layout4 pre{line-height:1.8}.route{border-radius:20px;background:#fffa;color:var(--brand);padding:7px;text-align:center}.kit .specimen{margin-bottom:20px}.specimen b{font-weight:650}.specimen.imported{position:relative;padding:0;border:0;overflow:hidden;background:white}.imported iframe{display:block;border:0;width:100%;height:480px}#cards .imported{height:218px;min-height:0;pointer-events:none}#cards .imported iframe{width:200%;height:436px;transform:scale(.5);transform-origin:top left}.customKit .kit>:not(.imported),.customKit #theme,.customKit article:has(#palette),.customKit article:has(#mark),.customKit #guide{display:none}.customKit .kit{padding:0;background:transparent}</style>
+<header><strong>◈　Pattern Shelf</strong><select id="library" aria-label="Saved systems"></select><button id="aiOpen">Generate from source</button><button id="importButton">Import kit</button><button id="create">New system</button></header>
+<main><small>Workspace / Design systems</small><h1 id="title"></h1><p id="identity"></p><div class="row"><button id="edit">Edit system</button><button id="exportKit">Export starter page</button><button id="guide">Download DESIGN.md</button></div>
+<article><h2>Identity & typography</h2><div class="row"><div><b id="mark" style="font:44px Georgia"></b><br><small>Wordmark</small></div><div style="font:34px Georgia">Ag <small style="font:14px system-ui">Georgia · Display</small></div><div>Ag　System UI · Body</div><div><code>Ag　Mono · Code</code></div></div></article>
+<article><h2>Color palette</h2><div class="row" id="palette"></div><p>Layout uses an 8 px spacing scale, 12 px panel corners, and columns that collapse on narrow screens.</p></article>
+<article><div class="row"><h2>Component kit</h2><button id="theme"></button></div><section id="kit" class="kit"><small style="color:inherit">Project workspace</small><h2 id="sample"></h2><p>Start a project with this system’s colors and typography.</p><form id="demo" class="row"><input aria-label="Project name" placeholder="Project name" required><button class="action">Create project</button><button disabled type="button">Archived</button></form><p id="status" role="status"></p></section></article>
+<footer>Assets　 ·　 Responsive starter page　 ·　 Design guidelines</footer></main>
+<dialog id="aiDialog"><form id="aiForm"><h2>Generate from source</h2><p>Send a design guide or public website link to OpenAI and review the resulting kit.</p><label>Markdown guide<input type="file" id="aiFile" accept=".md,.markdown"></label><label>Or website URL<input type="url" id="aiUrl" placeholder="https://example.com"></label><label>OpenAI API key (if server key is unset)<input type="password" autocomplete="off" id="aiKey"></label><button id="generate">Generate preview</button> <button type="button" id="aiClose">Close</button><p role="status" id="aiStatus"></p><div id="aiPreview"></div><button hidden type="button" id="aiSave">Save to library</button></form></dialog><dialog id="importDialog"><form id="importForm"><h2>Import a design system</h2><p>Choose an HTML page containing your components. Include its CSS files or use inline styles. Embed images and fonts as data URLs. The preview displays static HTML and CSS.</p><label>System name<input id="importName" maxlength="60"></label><label>Component page<input type="file" id="markup" accept=".html,.htm" required></label><label>Stylesheets<input id="styles" type="file" multiple accept=".css"></label><p id="importStatus" role="status"></p><button id="importSubmit">Import kit</button> <button type="button" id="importCancel">Cancel</button></form></dialog><dialog id="editor"><form id="fields"><h2>Design system</h2><label>Name<input id="nameField" required maxlength="60"></label><label>Identity<textarea id="description" required></textarea></label><label>Primary color<input type="color" id="color"></label><button>Save system</button> <button type="button" id="cancel">Cancel</button></form></dialog>
+<script>
+const el=id=>document.getElementById(id);
+let systems=JSON.parse(localStorage.getItem('patternShelf.v1')||'null')||[{name:'Agentic Studio',description:'Quiet workspaces for focused teams. Use clear type, generous spacing, and a single accent for primary actions.',accent:'#cf622e'},{name:'Field Notes',description:'An editorial system for field guides and research journals.',accent:'#698751'}];
+let index=0,dark=true,adding=false;
+function tokens(){let a=systems[index].accent;let rgb=a.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return {accent:a,on:rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722>.179?'#111111':'#ffffff',surface:dark?'#192523':'#eff3ef',ink:dark?'#f4f6ef':'#192523'}}
+function render(){let s=systems[index],t=tokens();el('library').replaceChildren(...systems.map((x,i)=>new Option(x.name,i,false,i===index)));el('title').textContent=el('mark').textContent=s.name;el('identity').textContent=s.description;el('kit').querySelector('.specimen')?.remove();el('kit').prepend(specimen(s,index));details.classList.toggle('customKit',Boolean(s.document));el('sample').textContent=s.name+' workspace';el('palette').replaceChildren();for(let [key,value] of Object.entries(t)){document.documentElement.style.setProperty('--'+key,value);let box=document.createElement('div'),sw=document.createElement('div');sw.className='swatch';sw.style.background=value;box.append(sw,key+' · '+value);el('palette').append(box)}el('theme').textContent=dark?'Switch to light':'Switch to dark';el('status').textContent=''}
+el('library').onchange=e=>{index=Number(e.target.value);render()};el('theme').onclick=()=>{dark=!dark;render()};function openEditor(isNew){adding=isNew;let s=isNew?{name:'',description:'',accent:'#426a59'}:systems[index];el('nameField').value=s.name;el('description').value=s.description;el('color').value=s.accent;el('editor').showModal()}el('create').onclick=()=>openEditor(true);el('edit').onclick=()=>openEditor(false);el('cancel').onclick=()=>el('editor').close();el('fields').onsubmit=e=>{e.preventDefault();let s={name:el('nameField').value.trim(),description:el('description').value.trim(),accent:el('color').value};if(!s.name||!s.description)return;if(adding)index=systems.length;s.layout=adding ? index % layouts.length : layoutIndex(systems[index],index);if(!adding && systems[index].document)s.document=systems[index].document;systems[index]=s;localStorage.setItem('patternShelf.v1',JSON.stringify(systems));el('editor').close();render()};el('demo').onsubmit=e=>{e.preventDefault();el('status').textContent='Preview project: '+e.target.elements[0].value};
+function download(name,body,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+el('guide').onclick=()=>{let s=systems[index];download('DESIGN.md',['# '+s.name,s.description,'## Theme',...Object.entries(tokens()).map(([k,v])=>'- '+k+': '+v),'## Typography and layout','Georgia headings, system UI body, monospace code. Use 8 px spacing increments and 12 px panel corners.'].join('\n\n'),'text/markdown')};
+el('exportKit').onclick=()=>{if(systems[index].document){download('starter.html',systems[index].document,'text/html');return;}let section=el('kit').cloneNode(true);section.querySelector('#status').remove();let form=section.querySelector('form');form.onsubmit=null;form.setAttribute('onsubmit',"event.preventDefault();this.nextElementSibling.textContent='Project: '+this.elements[0].value");form.after(document.createElement('output'));download('starter.html','<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Project starter</title><style>'+document.querySelector('style').textContent+':root{'+Object.entries(tokens()).map(([k,v])=>'--'+k+':'+v).join(';')+'}</style><main>'+section.outerHTML+'</main>','text/html')};
+const extraSystems = [
+  ['Ledger', 'Financial dashboards with compact tables and precise figures.', '#3456ad'],
+  ['Petal Press', 'Magazine layouts for essays, interviews, and photo stories.', '#ac3867'],
+  ['Night Shift', 'Monitoring tools with high contrast controls and clear status indicators.', '#7055a6'],
+  ['Coastline', 'Travel itineraries with airy layouts and ocean colors.', '#147c86']
+];
+if (!localStorage.getItem('patternShelf.gallerySeeded')) {
+  for (const [name,description,accent] of extraSystems) {
+    if (!systems.some(system => system.name === name)) systems.push({name,description,accent});
+  }
+  localStorage.setItem('patternShelf.v1', JSON.stringify(systems));
+  localStorage.setItem('patternShelf.gallerySeeded','1');
+}
+const layouts = [
+ ['Agentic Studio','Workflow','#fff2e4','<b>Run history</b><h3>Release checklist</h3><div class="steps"><span>✓ Brief received</span><span>✓ Assets prepared</span><span>◉ Review draft</span></div>'],
+ ['Field Notes','Journal','#eaf0df','<i>Field journal / Spring</i><h3>Under the canopy</h3><hr><p>Observations from the woodland floor.</p><em>Quercus robur · Entry 08</em>'],
+ ['Ledger','Finance','#e7efff','<b>Account overview</b><h3>$48,260</h3><div class="bars">'+[24,39,31,52,43,66,54,78].map(h=>'<i style="height:'+h+'%"></i>').join('')+'</div><small>Jan　 Feb　 Mar　 Apr</small>'],
+ ['Petal Press','Magazine','#ffe4eb','<i>The Sunday edition</i><hr><h3>In full<br><em>bloom.</em></h3><b>Essays on art & everyday life</b>'],
+ ['Night Shift','Monitor','#eae4fa','<b>● &nbsp; LIVE TELEMETRY</b><h3>99.98% uptime</h3><pre>EDGE-01   24 ms   OK<br>EDGE-02   19 ms   OK<br>EDGE-03   21 ms   OK</pre>'],
+ ['Coastline','Itinerary','#dbf3f0','<b>Saved itinerary</b><h3>Amalfi coast</h3><div class="route">● ───── ◉ ───── ●</div><p>Positano　›　Amalfi　›　Ravello</p><em>3 stops · 2 days</em>']
+];
+function layoutIndex(system,i){
+  const named = layouts.findIndex(item => item[0] === system.name);
+  return system.layout ?? (named >= 0 ? named : i % layouts.length);
+}
+function specimen(system,i){ if(system.document) return importedPreview(system);
+  const id = layoutIndex(system,i);
+  const node = document.createElement('div');
+  node.className = 'specimen layout'+id;
+  node.style.setProperty('--brand',system.accent);
+  node.style.setProperty('--paper',layouts[id][2]);
+  node.innerHTML = layouts[id][3];
+  return node;
+}
+
+const details = document.querySelector('main');
+const shelf = document.createElement('main');
+shelf.innerHTML = '<small>Personal workspace</small><h1>Design systems</h1><p id="total"></p><div id="cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:18px"></div>';
+details.before(shelf);
+const back = document.createElement('button');
+back.textContent = 'Library';
+el('library').before(back);
+function showSystem(i) {
+  index = i;
+  render();
+  shelf.hidden = true;
+  details.hidden = false;
+  back.hidden = false;
+  el('library').hidden = false;
+  window.scrollTo(0,0);
+}
+function showLibrary() {
+  shelf.hidden = false;
+  details.hidden = true;
+  back.hidden = true;
+  el('library').hidden = true;
+  el('total').textContent = systems.length + ' saved systems';
+  el('cards').replaceChildren(...systems.map((system,i) => {
+    const card = document.createElement('button');
+    card.style.cssText = 'text-align:left;padding:0;overflow:hidden;display:flex;flex-direction:column';
+    const cover = specimen(system,i);
+    const name = document.createElement('strong');
+    name.style.cssText = 'padding:14px 16px 0';
+    name.textContent = system.name;
+    const summary = document.createElement('span');
+    summary.style.cssText = 'padding:4px 16px 18px;color:#57615a';
+    summary.textContent = system.description;
+    card.append(cover,name,summary);
+    card.onclick = () => showSystem(i);
+    return card;
+  }));
+}
+function importedPreview(system) {
+  const box = document.createElement('div');
+  box.className = 'specimen imported';
+  const frame = document.createElement('iframe');
+  frame.title = system.name + ' component preview';
+  frame.tabIndex = -1;
+  frame.setAttribute('sandbox','');
+  frame.srcdoc = system.document;
+  box.append(frame);
+  return box;
+}
+el('importForm').onsubmit = async event => {
+  event.preventDefault();
+  const message = el('importStatus');
+  const files = [el('markup').files[0], ...el('styles').files];
+  if (files.reduce((sum,file)=>sum+file.size,0)>1500000) {
+    message.textContent='Choose a kit smaller than 1.5 MB.'; return;
+  }
+  el('importSubmit').disabled = true;
+  try {
+    const [markup,...styles] = await Promise.all(files.map(file=>file.text()));
+    const doc = new DOMParser().parseFromString(markup,'text/html');
+    doc.querySelectorAll('script,base,meta[http-equiv],iframe,object,embed,link').forEach(node=>node.remove());
+    if (!doc.body.children.length && !doc.body.textContent.trim()) throw Error('Empty component file.');
+    const policy = doc.createElement('meta');
+    policy.httpEquiv='Content-Security-Policy';
+    policy.content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; form-action 'none'; base-uri 'none'";
+    doc.head.prepend(policy);
+    for (const css of styles) {
+      const style=doc.createElement('style');
+      style.textContent=css.replace(/<\/style/gi,'< /style');
+      doc.head.append(style);
+    }
+    const system={name:el('importName').value.trim() || files[0].name,description:'Imported HTML and CSS component kit',accent:'#536d65',document:'<!doctype html>'+doc.documentElement.outerHTML};
+    const updated=[...systems,system];
+    localStorage.setItem('patternShelf.v1',JSON.stringify(updated));
+    systems=updated;
+    el('importDialog').close();
+    el('importForm').reset();
+    showLibrary();
+  } catch(error) {
+    message.textContent=error.name==='QuotaExceededError'?'Browser storage is full. Try a smaller kit.':'Could not import this kit. Check that the HTML contains visible components.';
+  } finally {el('importSubmit').disabled=false;}
+};
+el('importButton').onclick=()=>{el('importStatus').textContent='';el('importDialog').showModal()};
+el('importCancel').onclick=()=>el('importDialog').close();
+
+let draft;
+el('aiOpen').onclick=()=>{if(location.protocol==='file:'){location.href='http://127.0.0.1:4378/';return}el('aiDialog').showModal()};
+el('aiClose').onclick=()=>el('aiDialog').close();
+el('aiForm').onsubmit=async event=>{
+  event.preventDefault();
+  const file=el('aiFile').files[0], url=el('aiUrl').value.trim(), status=el('aiStatus');
+  el('aiSave').hidden=true; el('aiPreview').replaceChildren(); draft=null;
+  if(Boolean(file)===Boolean(url) || file?.size>120000){status.textContent='Choose one website or one Markdown file under 120 KB.';return}
+  el('generate').disabled=true; status.textContent='Extracting design…';
+  try {
+    const response=await fetch('/extract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,markdown:file?await file.text():'',key:el('aiKey').value})});
+    const kit=await response.json(); if(!response.ok)throw Error(String(kit));
+    const doc=new DOMParser().parseFromString(kit.html,'text/html');
+    doc.querySelectorAll('script,link,iframe,object,embed,base,meta,form,svg,math').forEach(n=>n.remove());
+    for(const node of doc.querySelectorAll('*'))for(const attr of [...node.attributes])if(!['class','id','style','lang','role','aria-label','disabled','placeholder','type'].includes(attr.name))node.removeAttribute(attr.name);
+    const policy=doc.createElement('meta');policy.httpEquiv='Content-Security-Policy';policy.content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'";doc.head.prepend(policy);
+    draft={name:String(kit.name),description:String(kit.description || ''),accent:/^#[0-9a-f]{6}$/i.test(kit.accent)?kit.accent:'#536d65',document:'<!doctype html>'+doc.documentElement.outerHTML};
+    el('aiPreview').append(importedPreview(draft));status.textContent=draft.name;el('aiSave').hidden=false;
+  }catch(error){status.textContent=error.message}finally{el('generate').disabled=false;el('aiKey').value=''}
+};
+el('aiSave').onclick=()=>{if(!draft)return;try{const updated=[...systems,draft];localStorage.setItem('patternShelf.v1',JSON.stringify(updated));systems=updated;draft=null;el('aiSave').hidden=true;el('aiPreview').replaceChildren();el('aiForm').reset();el('aiStatus').textContent='';el('aiDialog').close();showLibrary()}catch{el('aiStatus').textContent='Browser storage is full.'}};
+
+render();back.onclick = showLibrary;
+const saveSystem = el('fields').onsubmit;
+el('fields').onsubmit = event => {
+  saveSystem(event);
+  if (!el('editor').open) showSystem(index);
+};
+showLibrary();
+</script></html>
+
+
+
+
