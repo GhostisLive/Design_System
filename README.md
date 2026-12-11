@@ -20,7 +20,7 @@ Open **http://127.0.0.1:4378**. From Windows PowerShell in a WSL network folder,
 2. Select **Import kit** to preview your own component HTML and optional stylesheets. Embed images and fonts as data URLs. Imported previews render inside sandboxed frames.
 3. Select **Generate from source** and choose [the sample Markdown guide](examples/DESIGN.md) or enter a public website URL. Review the generated design and select **Save to library**.
 
-The AI path calls the OpenAI Responses API and requires an API key with model access. Enter a key in the local dialog or set `OPENAI_API_KEY` before starting the server. `OPENAI_MODEL` overrides the default model. URL extraction uses hosted web search and depends on the page content available to the model. API charges may apply.
+Choose Gemini, Anthropic, Groq, OpenRouter, OpenAI, or a custom HTTPS chat completions endpoint. Enter a model ID and its matching provider key. Presets also support GEMINI_API_KEY, ANTHROPIC_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY, and OPENAI_API_KEY respectively. Website imports use hosted web search with OpenAI and Jina Reader with other providers. Reader text may omit visual styling. Provider charges may apply.
 
 ## How it works
 
@@ -29,5 +29,6 @@ The AI path calls the OpenAI Responses API and requires an API key with model ac
 ## Checks
 
 Run `npm test` for the server smoke test. It starts a separate instance on a temporary port, checks the gallery and request validation, and requires no API key. GitHub Actions runs it on pushes and pull requests. Live model generation requires a separate manual check.
+
 
 

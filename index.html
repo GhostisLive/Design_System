@@ -6,7 +6,7 @@
 <article><h2>Color palette</h2><div class="row" id="palette"></div><p>Layout uses an 8 px spacing scale, 12 px panel corners, and columns that collapse on narrow screens.</p></article>
 <article><div class="row"><h2>Component kit</h2><button id="theme"></button></div><section id="kit" class="kit"><small style="color:inherit">Project workspace</small><h2 id="sample"></h2><p>Start a project with this system’s colors and typography.</p><form id="demo" class="row"><input aria-label="Project name" placeholder="Project name" required><button class="action">Create project</button><button disabled type="button">Archived</button></form><p id="status" role="status"></p></section></article>
 <footer>Assets　 ·　 Responsive starter page　 ·　 Design guidelines</footer></main>
-<dialog id="aiDialog"><form id="aiForm"><h2>Generate from source</h2><p>Send a design guide or public website link to OpenAI and review the resulting kit.</p><label>Markdown guide<input type="file" id="aiFile" accept=".md,.markdown"></label><label>Or website URL<input type="url" id="aiUrl" placeholder="https://example.com"></label><label>OpenAI API key (if server key is unset)<input type="password" autocomplete="off" id="aiKey"></label><button id="generate">Generate preview</button> <button type="button" id="aiClose">Close</button><p role="status" id="aiStatus"></p><div id="aiPreview"></div><button hidden type="button" id="aiSave">Save to library</button></form></dialog><dialog id="importDialog"><form id="importForm"><h2>Import a design system</h2><p>Choose an HTML page containing your components. Include its CSS files or use inline styles. Embed images and fonts as data URLs. The preview displays static HTML and CSS.</p><label>System name<input id="importName" maxlength="60"></label><label>Component page<input type="file" id="markup" accept=".html,.htm" required></label><label>Stylesheets<input id="styles" type="file" multiple accept=".css"></label><p id="importStatus" role="status"></p><button id="importSubmit">Import kit</button> <button type="button" id="importCancel">Cancel</button></form></dialog><dialog id="editor"><form id="fields"><h2>Design system</h2><label>Name<input id="nameField" required maxlength="60"></label><label>Identity<textarea id="description" required></textarea></label><label>Primary color<input type="color" id="color"></label><button>Save system</button> <button type="button" id="cancel">Cancel</button></form></dialog>
+<dialog id="aiDialog"><form id="aiForm"><h2>Generate from source</h2><p>Send a design guide or public website link to your selected provider and review the resulting kit.</p><label>Markdown guide<input type="file" id="aiFile" accept=".md,.markdown"></label><label>Or website URL<input type="url" id="aiUrl" placeholder="https://example.com"></label><label>Provider<select id="provider"><option>Gemini</option><option>Anthropic</option><option>Groq</option><option>OpenRouter</option><option>OpenAI</option><option>Custom</option></select></label><label id="endpointLabel" hidden>Full HTTPS chat completions endpoint<input id="endpoint" type="url"></label><label>Model ID<input id="modelId" placeholder="Model from your provider account"></label><small>Public website URLs use Jina Reader with providers other than OpenAI.</small><label>Provider API key<input type="password" autocomplete="off" id="aiKey"></label><button id="generate">Generate preview</button> <button type="button" id="aiClose">Close</button><p role="status" id="aiStatus"></p><div id="aiPreview"></div><button hidden type="button" id="aiSave">Save to library</button></form></dialog><dialog id="importDialog"><form id="importForm"><h2>Import a design system</h2><p>Choose an HTML page containing your components. Include its CSS files or use inline styles. Embed images and fonts as data URLs. The preview displays static HTML and CSS.</p><label>System name<input id="importName" maxlength="60"></label><label>Component page<input type="file" id="markup" accept=".html,.htm" required></label><label>Stylesheets<input id="styles" type="file" multiple accept=".css"></label><p id="importStatus" role="status"></p><button id="importSubmit">Import kit</button> <button type="button" id="importCancel">Cancel</button></form></dialog><dialog id="editor"><form id="fields"><h2>Design system</h2><label>Name<input id="nameField" required maxlength="60"></label><label>Identity<textarea id="description" required></textarea></label><label>Primary color<input type="color" id="color"></label><button>Save system</button> <button type="button" id="cancel">Cancel</button></form></dialog>
 <script>
 const el=id=>document.getElementById(id);
 let systems=JSON.parse(localStorage.getItem('patternShelf.v1')||'null')||[{name:'Agentic Studio',description:'Quiet workspaces for focused teams. Use clear type, generous spacing, and a single accent for primary actions.',accent:'#cf622e'},{name:'Field Notes',description:'An editorial system for field guides and research journals.',accent:'#698751'}];
@@ -137,6 +137,7 @@ el('importButton').onclick=()=>{el('importStatus').textContent='';el('importDial
 el('importCancel').onclick=()=>el('importDialog').close();
 
 let draft;
+el('provider').onchange=()=>{el('endpointLabel').hidden=el('provider').value!=='Custom';el('aiKey').value='';el('modelId').value=''};
 el('aiOpen').onclick=()=>{if(location.protocol==='file:'){location.href='http://127.0.0.1:4378/';return}el('aiDialog').showModal()};
 el('aiClose').onclick=()=>el('aiDialog').close();
 el('aiForm').onsubmit=async event=>{
@@ -146,7 +147,7 @@ el('aiForm').onsubmit=async event=>{
   if(Boolean(file)===Boolean(url) || file?.size>120000){status.textContent='Choose one website or one Markdown file under 120 KB.';return}
   el('generate').disabled=true; status.textContent='Extracting design…';
   try {
-    const response=await fetch('/extract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,markdown:file?await file.text():'',key:el('aiKey').value})});
+    const response=await fetch('/extract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,markdown:file?await file.text():'',provider:el('provider').value,model:el('modelId').value,endpoint:el('endpoint').value,key:el('aiKey').value})});
     const kit=await response.json(); if(!response.ok)throw Error(String(kit));
     const doc=new DOMParser().parseFromString(kit.html,'text/html');
     doc.querySelectorAll('script,link,iframe,object,embed,base,meta,form,svg,math').forEach(n=>n.remove());
@@ -166,6 +167,7 @@ el('fields').onsubmit = event => {
 };
 showLibrary();
 </script></html>
+
 
 
 
