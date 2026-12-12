@@ -1,0 +1,23 @@
+<button hidden id="create">New system</button><button hidden id="aiOpen">Generate from source</button><select hidden id="library"></select>
+<dialog id="screen"><strong id="screenTitle"></strong><select aria-label="Exhibition width" onchange="el('kit').style.width=this.value"><option value="100%">Desktop</option><option value="768px">Tablet</option><option value="390px">Mobile</option></select><div class="buttons"><button onclick="el('screen').close()">Close exhibition</button><button onclick="toggleSave(index)">Toggle shelf</button></div></dialog>
+<dialog id="aiDialog" aria-labelledby="aiHeading">
+<form id="aiForm">
+  <div class="aiTop"><h2 id="aiHeading">Generate from source</h2><button type="button" id="aiClose" aria-label="Close dialog">×</button></div>
+  <div class="aiBody">
+    <div class="aiInputs">
+      <div class="sourceTabs"><button type="button" id="mdTab">Markdown</button><button type="button" id="urlTab">Website</button></div>
+      <div id="mdSource">
+        <label>Design guide<textarea id="paste" placeholder="Paste your design guidelines here…" rows="5"></textarea></label>
+        <div class="sourceTools"><button type="button" id="pickFile">Upload .md</button><input hidden type="file" id="aiFile" accept=".md,.markdown"><button type="button" id="sampleGuide">Sample guide</button><button type="button" id="clearGuide">Clear</button></div>
+      </div>
+      <div id="urlSource" hidden><label>Website URL<input type="url" id="aiUrl" placeholder="https://example.com"></label><p>Public URLs use Jina Reader with providers other than OpenAI.</p></div>
+      <div class="aiPair"><label>Provider<select id="provider"><option selected value="Codex">Codex CLI</option><option>Gemini</option><option>Anthropic</option><option>Groq</option><option>OpenRouter</option><option>OpenAI</option><option>Custom</option></select></label>
+      <label>Model ID<input id="modelId" placeholder="Optional · CLI default"></label></div>
+      <label id="endpointLabel" hidden>Full HTTPS chat completions endpoint<input id="endpoint" type="url"></label>
+      <p id="cliNote">Uses your signed-in Codex account.</p><label hidden id="apiKeyLabel">Provider API key<input type="password" autocomplete="off" id="aiKey" placeholder="Optional if configured on server"></label>
+    </div>
+    <div class="aiResult"><label hidden id="draftLabel">Exhibition title<input id="draftTitle"></label><div id="aiPreview"></div></div>
+  </div>
+  <div class="aiBottom"><span role="status" id="aiStatus"></span><button id="generate">Generate preview</button><button hidden type="button" id="aiSave">Save to library</button></div>
+</form></dialog>
+<dialog id="importDialog"><form id="importForm"><h2>Import a design system</h2><p>Choose an HTML page containing your components. Include its CSS files or use inline styles. Embed images and fonts as data URLs. The preview displays static HTML and CSS.</p><label>System name<input id="importName" maxlength="60"></label><label>Component page<input type="file" id="markup" accept=".html,.htm" required></label><label>Stylesheets<input id="styles" type="file" multiple accept=".css"></label><p id="importStatus" role="status"></p><div id="review"></div><button id="importSubmit">Preview kit</button> <button type="button" id="importCancel">Cancel</button></form></dialog><dialog id="editor"><form id="fields"><h2>Design system</h2><label>Name<input id="nameField" required maxlength="60"></label><label>Identity<textarea id="description" required></textarea></label><label>Primary color<input type="color" id="color"></label><button>Save system</button> <button type="button" id="cancel">Cancel</button></form></dialog>

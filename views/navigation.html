@@ -1,0 +1,6 @@
+<header>
+<button class="plain brand" onclick="showLibrary()"><span class="logo"><i></i><i></i><i></i></span>Pattern<em>Shelf.</em></button>
+<nav><button id="allNav" onclick="showLibrary()">Collection</button><button id="favNav" onclick="browse('shelf')">Favorites</button><button id="importsNav" onclick="browse('imports')">My imports</button><button onclick="el('about').showModal()">About</button></nav>
+<div class="tools"><button class="plain" id="siteTheme" aria-label="Dark mode"></button><button class="primary" onclick="browse('studio')">+ Add system</button><button id="menu" aria-label="Menu" onclick="this.closest('header').classList.toggle('expanded')">☰</button></div>
+</header>
+<dialog id="about"><h2>PatternShelf.</h2><p>A personal archive for collecting visual systems and reusing their components. Your collection is shared by browsers using this local server.</p><button onclick="this.closest('dialog').close()">Close</button></dialog>

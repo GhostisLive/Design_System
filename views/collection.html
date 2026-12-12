@@ -1,0 +1,19 @@
+<main id="shelf">
+<section class="hero"><div>
+<h1>An archive of <em>good design.</em></h1>
+<p>Collect design systems and reuse their colors, type and components.</p></div>
+<div class="fan" aria-hidden="true">
+ <i style="--n:-3;color:#fe785e"></i><i style="--n:-2;color:#ffb747"></i>
+ <i style="--n:-1;color:#d1e756"></i><i style="--n:0;color:#42c4a1"></i>
+ <i style="--n:1;color:#48afea"></i><i style="--n:2;color:#4156e8"></i>
+ <i style="--n:3;color:#ac82fb"></i>
+</div>
+<aside>
+<button class="primary" onclick="generateFrom('url')">Import website URL <span>↗</span></button>
+<button onclick="generateFrom('md')">Upload design.md <span>↑</span></button></aside></section>
+<section id="collection"><div class="collectionTitle"><h2 id="heading"></h2><small id="total" aria-live="polite"></small></div>
+
+<div class="controls"><div class="filters" id="filters"></div><input id="searchSystems" type="search" placeholder="Search the collection" aria-label="Search systems">
+<div class="tools"><select id="sort" aria-label="Sort"><option>Curated order</option><option>Newest</option><option>Name</option></select><button id="view">Index view</button></div></div>
+<div id="cards"></div><div id="empty" hidden><p id="emptyText"></p><button onclick="browse('discover')">Explore the collection</button></div></section>
+<!-- studio-slot --></main>
